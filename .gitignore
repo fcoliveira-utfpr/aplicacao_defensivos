@@ -1,0 +1,22 @@
+# Ambientes
+.venv/
+.venv_lstm/
+__pycache__/
+*.pyc
+
+# Dados baixados e derivados (~820 MB) — regenerados por s01 e s03
+data/era5/
+data/fcst/
+data/pairs/
+
+# Predições intermediárias (~490 MB) — regeneradas por s04–s07b
+results/preds/
+
+# Estado de execução e logs (máquina local)
+state/
+logs/
+
+# Sistema / editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,9 @@
+# Ambiente da LSTM (.venv_lstm) — etapa s07b
+# torch 2.2.2 é a última versão com binários para Mac Intel e exige numpy < 2.
+torch==2.2.2
+numpy<2
+pandas<2.3
+pyarrow<21
+scipy
+scikit-learn
+lightgbm
