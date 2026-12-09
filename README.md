@@ -1,3 +1,5 @@
+# aplicacao_defensivos
+
 # Previsão de janelas de aplicação de defensivos (48 h e 72 h)
 
 Testes de método para prever, hora a hora, a **classe do semáforo de pulverização** (verde / amarelo / vermelho) e as **janelas de aplicação** (≥ 2 h verdes seguidas) para as próximas 48 e 72 h. As entradas são previsões numéricas do tempo (NWP) e a temperatura e a umidade medidas no local.
