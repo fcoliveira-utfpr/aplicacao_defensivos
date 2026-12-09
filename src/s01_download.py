@@ -12,6 +12,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
 from sites import SITES, TZ  # noqa: E402
+from import_csv import restore_missing_parquets  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -106,6 +107,7 @@ def elevations():
 
 
 if __name__ == "__main__":
+    restore_missing_parquets()
     elevations()
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     from concurrent.futures import ThreadPoolExecutor

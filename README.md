@@ -55,7 +55,10 @@ O relatório completo, com tabelas e figuras, está em [results/relatorio_tecnic
 │   ├── features.py         # pares (emissão × horizonte) e grupos de variáveis G0–G5
 │   ├── mlib.py             # CV espaço-temporal, modelos, predições
 │   └── s01_… s10_*.py      # etapas do pipeline
-├── data/                   # Parquet local e espelhos CSV versionados em data/csv/
+├── data/
+│   ├── csv/                # espelho CSV compactado e versionado
+│   ├── era5/, fcst/        # cache Parquet (recriado de data/csv/)
+│   └── pairs/              # cache Parquet (recriado de data/csv/)
 ├── results/                # métricas (m_*.csv), figuras, relatório, discussão
 │   └── preds/              # predições por experimento (não versionado)
 ├── state/                  # marcadores de etapa e configurações escolhidas (não versionado)
@@ -113,6 +116,7 @@ Isso não funciona via `run_all.sh`, que sempre lê os marcadores em `state/` na
 ## Dados
 
 - Os espelhos CSV estão em `data/csv/`, comprimidos como `.csv.gz`. Arquivos grandes são divididos em partes de até 100 mil linhas para caber nos limites do GitHub. Para recriá-los a partir dos Parquet locais, execute `./.venv/bin/python src/export_csv.py`.
+- `s01_download.py` restaura automaticamente os Parquet ausentes a partir de `data/csv/` antes de tentar baixar dados das APIs. Se a pasta CSV não estiver no clone, execute `./.venv/bin/python src/import_csv.py --download`; isso busca o snapshot deste repositório no GitHub e restaura os Parquet.
 - **ERA5** (reanálise, via Open-Meteo Historical Weather API), 2015–2025: faz o papel de “medição local” e de verdade (rótulo).
 - **Previous Runs API** (Open-Meteo), 22/01/2024 a 28/12/2025, rodadas D1–D3 de best_match, ECMWF IFS 0,25° e GFS: as previsões usadas como entrada.
 - **Locais:** Paranaguá (referência do trabalho original), Medianeira, Cascavel, Toledo, Londrina, Ponta Grossa, Guarapuava, Pato Branco (PR), Passo Fundo (RS), Dourados (MS), Rio Verde (GO) e Sorriso (MT).

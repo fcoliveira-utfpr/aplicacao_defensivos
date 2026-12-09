@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 import math
 from pathlib import Path
 
@@ -14,10 +15,25 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUTPUT = DATA / "csv"
 ROWS_PER_CHUNK = 100_000
+SCHEMA_PATH = OUTPUT / "schema.json"
+
+
+def write_schema_manifest(sources: list[Path]) -> None:
+    files = {}
+    for source in sources:
+        rel = source.relative_to(DATA)
+        schema = pq.read_schema(source)
+        files[rel.as_posix()] = [
+            {"name": field.name, "type": str(field.type), "nullable": field.nullable}
+            for field in schema
+        ]
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    SCHEMA_PATH.write_text(json.dumps({"version": 1, "files": files}, separators=(",", ":")))
 
 
 def main() -> None:
     sources = sorted(p for p in DATA.rglob("*.parquet") if OUTPUT not in p.parents)
+    write_schema_manifest(sources)
     total = len(sources)
     for index, source in enumerate(sources, start=1):
         parquet = pq.ParquetFile(source)
