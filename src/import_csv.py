@@ -1,11 +1,15 @@
-"""Rebuild local Parquet caches from the committed CSV snapshot."""
+"""Rebuild local Parquet caches from GitHub CSVs and the pairs Release snapshot."""
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import re
+import shutil
+import tarfile
+import tempfile
 import time
 from pathlib import Path
 from urllib.parse import quote
@@ -20,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 CSV_ROOT = DATA / "csv"
 MANIFEST = CSV_ROOT / "schema.json"
+RELEASE_MANIFEST = Path(__file__).with_name("data_release.json")
 REPOSITORY = "fcoliveira-utfpr/aplicacao_defensivos"
 BRANCH = "main"
 CHUNK_RE = re.compile(r"\.part-(\d+)$")
@@ -59,6 +64,7 @@ def _download_snapshot() -> None:
         entry for entry in tree.get("tree", [])
         if entry.get("type") == "blob"
         and entry.get("path", "").startswith("data/csv/")
+        and not entry.get("path", "").startswith("data/csv/pairs/")
         and (entry["path"].endswith(".csv.gz") or entry["path"].endswith("schema.json"))
     ]
     for index, entry in enumerate(entries, start=1):
@@ -88,6 +94,42 @@ def _download_snapshot() -> None:
                 time.sleep(2 ** attempt)
         if index % 50 == 0 or index == len(entries):
             print(f"CSV do GitHub: {index}/{len(entries)}", flush=True)
+    _download_pairs_release()
+
+
+def _download_pairs_release() -> None:
+    """Restore the large CSV snapshot from its Release asset, verifying it before extraction."""
+    release = json.loads(RELEASE_MANIFEST.read_text())
+    pairs = CSV_ROOT / "pairs"
+    if pairs.is_dir() and sum(1 for _ in pairs.rglob("*.csv.gz")) >= release["files"]:
+        return
+
+    url = (f"https://github.com/{release['repo']}/releases/download/"
+           f"{release['tag']}/{release['asset']}")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        archive = Path(tmpdir) / release["asset"]
+        digest = hashlib.sha256()
+        response = requests.get(url, stream=True, timeout=(30, 300))
+        response.raise_for_status()
+        with response, archive.open("wb") as output:
+            for block in response.iter_content(chunk_size=1024 * 1024):
+                if block:
+                    output.write(block)
+                    digest.update(block)
+        if digest.hexdigest() != release["sha256"]:
+            raise IOError("SHA-256 incorreto no asset de CSVs pairs da Release")
+
+        with tarfile.open(archive) as bundle:
+            bundle.extractall(tmpdir, filter="data")
+        extracted = Path(tmpdir) / "pairs"
+        count = sum(1 for _ in extracted.rglob("*.csv.gz"))
+        if count != release["files"]:
+            raise IOError(f"quantidade inesperada de CSVs pairs: {count} (esperado {release['files']})")
+        if pairs.exists():
+            shutil.rmtree(pairs)
+        pairs.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(extracted), pairs)
+        print(f"CSV pairs da Release: {count} arquivos", flush=True)
 
 
 def _groups() -> dict[str, list[Path]]:
@@ -113,6 +155,8 @@ def _schema(fields: list[dict]) -> pa.Schema:
 def restore_missing_parquets(force: bool = False) -> None:
     if not MANIFEST.exists():
         _download_snapshot()
+    else:
+        _download_pairs_release()
     manifest = json.loads(MANIFEST.read_text())
     groups = _groups()
     restored = 0
@@ -167,7 +211,7 @@ def restore_missing_parquets(force: bool = False) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--download", action="store_true", help="buscar CSVs ausentes no GitHub")
+    parser.add_argument("--download", action="store_true", help="buscar CSVs ausentes do GitHub e da Release")
     parser.add_argument("--force", action="store_true", help="recriar todos os Parquets locais")
     args = parser.parse_args()
     if args.download:

@@ -1,0 +1,10 @@
+{
+  "repo": "fcoliveira-utfpr/aplicacao_defensivos",
+  "tag": "dados-csv-v1",
+  "asset": "aplicacao_defensivos_pairs_csv_v1.tar",
+  "path": "data/csv/pairs",
+  "files": 79,
+  "source_bytes": 1821541552,
+  "asset_bytes": 1821685760,
+  "sha256": "0998656a56d9bb7d2d29fdd342cb8cc72a4c45cd4d606d4504284277bc19f242"
+}

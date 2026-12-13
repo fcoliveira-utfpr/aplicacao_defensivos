@@ -115,8 +115,8 @@ Isso não funciona via `run_all.sh`, que sempre lê os marcadores em `state/` na
 
 ## Dados
 
-- Os espelhos CSV estão em `data/csv/`, comprimidos como `.csv.gz`. Arquivos grandes são divididos em partes de até 100 mil linhas para caber nos limites do GitHub. Para recriá-los a partir dos Parquet locais, execute `./.venv/bin/python src/export_csv.py`.
-- `s01_download.py` restaura automaticamente os Parquet ausentes a partir de `data/csv/` antes de tentar baixar dados das APIs. Se a pasta CSV não estiver no clone, execute `./.venv/bin/python src/import_csv.py --download`; isso busca o snapshot deste repositório no GitHub e restaura os Parquet.
+- Os espelhos CSV estão em `data/csv/`, comprimidos como `.csv.gz`. Os CSVs de `data/csv/pairs/` ficam no asset `aplicacao_defensivos_pairs_csv_v1.tar` da [Release `dados-csv-v1`](https://github.com/fcoliveira-utfpr/aplicacao_defensivos/releases/tag/dados-csv-v1); o checksum e a contagem estão em `src/data_release.json`. Os demais CSVs pequenos continuam no repositório. Para recriar os espelhos a partir dos Parquet locais, execute `./.venv/bin/python src/export_csv.py`.
+- `s01_download.py` restaura os Parquet ausentes: baixa os CSVs pairs da Release e os demais CSVs do GitHub quando faltam. Para fazer essa restauração explicitamente, execute `./.venv/bin/python src/import_csv.py --download`.
 - **ERA5** (reanálise, via Open-Meteo Historical Weather API), 2015–2025: faz o papel de “medição local” e de verdade (rótulo).
 - **Previous Runs API** (Open-Meteo), 22/01/2024 a 28/12/2025, rodadas D1–D3 de best_match, ECMWF IFS 0,25° e GFS: as previsões usadas como entrada.
 - **Locais:** Paranaguá (referência do trabalho original), Medianeira, Cascavel, Toledo, Londrina, Ponta Grossa, Guarapuava, Pato Branco (PR), Passo Fundo (RS), Dourados (MS), Rio Verde (GO) e Sorriso (MT).
